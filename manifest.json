@@ -1,0 +1,17 @@
+{
+  "name": "App.City São Miguel",
+  "short_name": "App.City",
+  "description": "Lojas, serviços e guia de São Miguel do Tocantins",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#b93a12",
+  "theme_color": "#b93a12",
+  "lang": "pt-BR",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b93a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="App.City">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>App.City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: shipped local app, friendly and plain, for small-town shop owners
+   IDEA: the city's shop street in a phone; three doors (cliente, comerciante, admin)
+   PICTURE: the working app itself, phone-sized, at the top
+   COLOUR and TYPE: red-earth terracotta lead, river teal support, ipê yellow accent; Sora + Inter
+   LAYOUT: header band with role switch; phone left, demo script right; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ec,#0f1113);--card:light-dark(#ffffff,#1a1d21);--ink:light-dark(#1b1a18,#f1eee9);--mut:light-dark(#6b665e,#a7a29a);
+--line:light-dark(#e6e1d9,#2b2f35);--red:#b93a12;--redk:light-dark(#b93a12,#ef7a4f);--teal:light-dark(#0d5c63,#5cc2c9);--tealbg:light-dark(#e3f1f2,#11292c);
+--ipe:#f5b800;--ok:light-dark(#1e7a3c,#6fd18f);--okbg:light-dark(#e6f4ea,#13281a);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fbe9e7,#2e1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ipe);outline-offset:2px}
+.band{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 14px max(4vw,14px,env(safe-area-inset-left))}
+.bar{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--ipe);display:grid;place-items:center;color:#3a2600;font:700 15px Sora,sans-serif}
+.brand b{font:700 19px Sora,sans-serif;display:block}.brand small{opacity:.85;font-size:13px}
+.roles{display:flex;background:rgba(0,0,0,.22);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.roles button{border:0;background:none;color:#fff;padding:9px 14px;border-radius:9px;min-height:40px;font-weight:600;font-size:14px}
+.roles button.on{background:#fff;color:var(--red)}
+.ghost{border:1px solid rgba(255,255,255,.6);background:none;color:#fff;border-radius:9px;padding:8px 12px;min-height:40px;font-size:14px}
+.wrap{max-width:1180px;margin:auto;padding:20px max(4vw,12px) 40px;display:grid;gap:24px}
+@media(min-width:900px){.wrap{grid-template-columns:420px minmax(0,1fr);align-items:start}.side{position:sticky;top:16px}}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:min(800px,calc(100dvh - 40px));box-shadow:0 18px 50px -20px rgba(60,30,10,.35)}
+@media(max-width:600px){.wrap{padding:0 0 30px}.phone{border-radius:0;border-inline:0;height:calc(100dvh - 12px);min-height:560px}.ghost{padding:6px 10px;min-height:36px;font-size:13px}.brand small{display:none}}
+.scr{flex:1;overflow-y:auto;padding:0 0 18px}
+.pad{padding:16px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--line);background:var(--card)}
+.tabs button{border:0;background:none;padding:10px 4px 12px;font-size:13px;font-weight:600;color:var(--mut);min-height:52px;position:relative}
+.tabs button.on{color:var(--redk)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--redk)}
+.dot{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;padding:0 5px;margin-left:4px}
+.hero{background:var(--teal);color:#fff;padding:18px 16px 20px}
+:root .hero{background:#0d5c63}
+.hero p{margin:0 0 4px;font-size:13px;opacity:.9}.hero h1{font-size:25px;margin-bottom:14px}
+input[type=search],.in,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;font-size:16px;min-height:46px}
+.hero input{border:0;color:#1b1a18;background:#fff}
+textarea{min-height:76px;resize:vertical}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sw{display:flex;gap:10px;align-items:center;padding:8px 16px;font-size:14px;color:var(--mut)}
+.sw input{width:20px;height:20px;accent-color:var(--red)}
+.card{display:flex;gap:12px;width:calc(100% - 32px);margin:10px 16px 0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.av{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font:700 17px Sora,sans-serif;color:#fff}
+.card h3{font-size:16px}.card p{margin:2px 0 6px;font-size:13px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tg{font-size:12px;padding:2px 8px;border-radius:7px;background:var(--bg);color:var(--mut);font-weight:500;white-space:nowrap}
+.tg.ok{background:var(--okbg);color:var(--ok)}.tg.no{background:var(--badbg);color:var(--bad)}.tg.star{background:var(--ipe);color:#3a2600}.tg.t{background:var(--tealbg);color:var(--teal)}
+.back{border:0;background:none;color:var(--redk);font-weight:600;padding:12px 16px 4px;min-height:44px}
+.shead{padding:4px 16px 12px;display:flex;gap:12px;align-items:center}
+.shead h2{font-size:22px}
+.info{margin:0 16px;border:1px solid var(--line);border-radius:14px;font-size:14px}
+.info div{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.info div:last-child{border:0}.info span{color:var(--mut)}.info b{text-align:right;font-weight:500}
+.sec{font:600 15px Sora,sans-serif;margin:20px 16px 6px}
+.item{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.item .tx{flex:1}.item b{display:block;font-weight:600}.item small{color:var(--mut);display:block;font-size:13px}
+.pr{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:600;padding:11px 16px;min-height:44px}
+.btn.sm{padding:7px 12px;min-height:38px;font-size:14px;border-radius:10px}
+.btn.alt{background:var(--tealbg);color:var(--teal)}
+.btn.line{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.no{background:var(--badbg);color:var(--bad)}
+.btn.full{width:calc(100% - 32px);margin:14px 16px 0;display:block}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.cartbar{margin:0;border-radius:0;display:flex;justify-content:space-between;width:100%;padding:14px 18px;min-height:52px}
+.f{padding:6px 16px}.f label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.radio{display:flex;gap:8px;flex-wrap:wrap}.radio label{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-weight:500;min-height:46px}
+.radio input{accent-color:var(--red);width:18px;height:18px}
+.tot{margin:12px 16px;padding:12px;border-radius:14px;background:var(--bg);font-size:15px}
+.tot div{display:flex;justify-content:space-between}.tot .big{font-weight:700;font-size:18px;margin-top:6px}
+.note{margin:10px 16px;font-size:13px;color:var(--mut);background:var(--bg);border-radius:12px;padding:10px 12px}
+.note.warn{background:#fff4cc;color:#5a4300}
+.err{margin:8px 16px;color:var(--bad);font-size:14px;font-weight:600}
+.tl{list-style:none;margin:8px 16px;padding:0}
+.tl li{position:relative;padding:0 0 18px 30px;color:var(--mut);font-size:15px}
+.tl li::before{content:"";position:absolute;left:5px;top:5px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.tl li::after{content:"";position:absolute;left:11px;top:22px;bottom:2px;width:2px;background:var(--line)}
+.tl li:last-child::after{display:none}
+.tl li.done{color:var(--ink)}.tl li.done::before{background:var(--ok);border-color:var(--ok)}
+.tl li.now{color:var(--ink);font-weight:600}.tl li.now::before{background:var(--ipe);border-color:var(--ipe)}
+.tl small{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.rec{margin:12px 16px;border:1px dashed var(--mut);border-radius:12px;padding:14px;font-size:14px;font-variant-numeric:tabular-nums}
+.rec h3{font-size:15px;margin-bottom:6px}.rec div{display:flex;justify-content:space-between;gap:8px}
+.rec .disc{display:block;margin-top:10px;font-size:12px;color:var(--bad);font-weight:600}
+pre.wa{white-space:pre-wrap;margin:8px 16px;background:var(--okbg);border-radius:12px;padding:12px;font:14px/1.45 Inter,sans-serif}
+.box{margin:10px 16px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.box h3{font-size:16px}.box .meta{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 16px}
+.kpi{background:var(--bg);border-radius:14px;padding:12px}.kpi b{display:block;font:700 clamp(22px,6vw,28px) Sora,sans-serif;font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--mut)}
+.hb{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font-size:13px;margin:6px 16px}
+.hb i{display:block;height:12px;border-radius:6px;background:var(--teal)}
+.mhead{background:var(--ink);color:var(--card);padding:14px 16px}
+.mhead small{opacity:.75;font-size:13px}.mhead select{margin-top:6px;background:var(--card);color:var(--ink)}
+.opn{display:flex;align-items:center;justify-content:space-between;margin:12px 16px;padding:12px;border-radius:14px;background:var(--bg);font-weight:600}
+.opn input{width:22px;height:22px;accent-color:var(--ok)}
+table{width:calc(100% - 32px);margin:8px 16px;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
+td.n{text-align:right;white-space:nowrap}
+.side{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px)}
+@media(max-width:600px){.side{margin:0 12px;border-radius:18px}}
+.side h2{font-size:clamp(24px,3vw,32px);margin-bottom:8px}
+.side ol{padding-left:0;list-style:none;counter-reset:s;margin:16px 0}
+.side li{counter-increment:s;position:relative;padding:0 0 16px 46px}
+.side li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:10px;background:var(--tealbg);color:var(--teal);display:grid;place-items:center;font:700 15px Sora,sans-serif}
+.side li b{display:block}.side li span{color:var(--mut);font-size:15px}
+.side .say{border-left:4px solid var(--ipe);padding:8px 14px;background:var(--bg);border-radius:0 12px 12px 0;margin:6px 0 16px;font-size:15px}
+.small{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--card);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.empty{text-align:center;color:var(--mut);padding:40px 24px;font-size:15px}
+</style>
+</head>
+<body>
+<header class="band"><div class="bar">
+  <div class="brand"><div class="logo">AC</div><div><b>App.City</b><small>São Miguel do Tocantins · protótipo</small></div></div>
+  <div class="roles" id="roles">
+    <button data-role="cliente">Cliente</button><button data-role="loja">Comerciante</button><button data-role="admin">Administrador</button>
+  </div>
+  <button class="ghost" id="reset">Reiniciar demonstração</button>
+</div></header>
+<main class="wrap">
+  <section class="phone" id="app" aria-live="polite"></section>
+  <aside class="side">
+    <h2>Como demonstrar em 5 minutos</h2>
+    <p class="small">Protótipo para testar e apresentar. Lojas, produtos e preços são fictícios. Nada é enviado para a internet: tudo fica salvo só neste navegador, e nenhum pagamento é processado.</p>
+    <ol>
+      <li><b>Faça um pedido como cliente</b><span>Em "Cliente", abra a Pizzaria Forno da Praça, adicione duas pizzas, vá ao carrinho, escolha entrega e envie.</span></li>
+      <li><b>Mostre o lado da loja</b><span>Troque para "Comerciante". O pedido chegou: aceite e avance até "Saiu para entrega". Mande uma atualização do entregador.</span></li>
+      <li><b>Volte para o cliente</b><span>Em "Pedidos", o cliente vê cada etapa e a localização informada. Em "Avisos", as notificações.</span></li>
+      <li><b>Agende um serviço</b><span>Abra a Barbearia Navalha e marque um corte. Na área do comerciante, confirme o horário.</span></li>
+      <li><b>Mostre o controle</b><span>Em "Administrador", aprove a loja em análise (Açaí da Esquina), veja as mensalidades e a regra de atraso.</span></li>
+    </ol>
+    <p class="say"><b>Frase para o comerciante:</b> "Seu cardápio aberto 24 horas no celular de toda a cidade. O cliente monta o pedido certinho, você só aceita. Sem comissão por venda: uma mensalidade fixa."</p>
+    <p class="small">Planos e valores aparecem no Administrador como hipóteses de teste, não como preço definido.</p>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const KEY='appcity-demo-v2';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=n=>'R$ '+Number(n||0).toFixed(2).replace('.',',');
+const hm=()=>new Date().toTimeString().slice(0,5);
+const hoje=()=>new Date().toLocaleDateString('pt-BR');
+const CATS=['Todos','Lanches e pizzas','Restaurantes','Açougues','Bares','Construção','Oficinas','Beleza','Pet','Açaí e doces'];
+const PLANS={'Básico':39,'Profissional':69,'Destaque':119};
+const FLOW={entrega:['enviado','aceito','preparo','saiu','entregue'],retirada:['enviado','aceito','preparo','pronto','retirado'],agendamento:['enviado','confirmado','concluido'],orcamento:['enviado','respondido']};
+const LBL={enviado:'Enviado à loja',aceito:'Aceito pela loja',preparo:'Em preparo',saiu:'Saiu para entrega',entregue:'Entregue',pronto:'Pronto para retirada',retirado:'Retirado',confirmado:'Horário confirmado',concluido:'Atendimento concluído',respondido:'Orçamento respondido',recusado:'Recusado pela loja',cancelado:'Cancelado pelo cliente'};
+const FINAL=['entregue','retirado','concluido','respondido','recusado','cancelado'];
+const COLORS=['#b93a12','#0d5c63','#8a5a00','#5b3f8c','#1e6b3a','#9c2a55','#2d4f8a','#6b4a2b','#a2411a'];
+
+function seed(){
+  const P=(id,nome,preco,desc='')=>({id,nome,preco,desc,disp:true});
+  const stores=[
+    {id:'s1',nome:'Pizzaria Forno da Praça',cat:'Lanches e pizzas',desc:'Pizzas no forno a lenha, entrega no centro e bairros próximos.',horario:'18h às 23h',tempo:'40–60 min',entrega:true,retirada:true,taxa:5,pag:['Pix direto à loja','Dinheiro','Cartão na entrega'],tipo:'produtos',status:'ativo',plano:'Profissional',mensal:'em dia',fundador:true,aberta:true,visitas:184,
+     itens:[P('i1','Pizza calabresa (G)',45,'8 fatias, calabresa, cebola e mussarela'),P('i2','Pizza frango com catupiry (G)',49,'8 fatias'),P('i3','Pizza mussarela (M)',35,'6 fatias'),P('i4','Refrigerante 2 L',12)]},
+    {id:'s2',nome:'Lanchonete do Ipê',cat:'Lanches e pizzas',desc:'Sanduíches, pastéis e sucos naturais.',horario:'16h às 23h',tempo:'30–45 min',entrega:true,retirada:true,taxa:4,pag:['Pix direto à loja','Dinheiro'],tipo:'produtos',status:'ativo',plano:'Básico',mensal:'em dia',fundador:true,aberta:true,visitas:121,
+     itens:[P('i5','X-tudo',22,'Pão, hambúrguer, ovo, bacon, presunto, queijo e salada'),P('i6','X-salada',16),P('i7','Pastel de carne',8),P('i8','Suco natural 500 ml',7)]},
+    {id:'s3',nome:'Restaurante Sabor Caseiro',cat:'Restaurantes',desc:'Comida caseira, marmitex e prato feito no almoço.',horario:'10h30 às 14h30',tempo:'25–40 min',entrega:true,retirada:true,taxa:3,pag:['Pix direto à loja','Dinheiro','Cartão na entrega'],tipo:'produtos',status:'ativo',plano:'Destaque',mensal:'em dia',fundador:false,aberta:true,visitas:240,
+     itens:[P('i9','Marmitex pequena',18,'Arroz, feijão, salada e uma carne'),P('i10','Marmitex grande',22),P('i11','Prato feito',20,'Servido no local ou para retirada')]},
+    {id:'s4',nome:'Bar Beira-Rio',cat:'Bares',desc:'Porções e bebidas geladas. Só retirada no balcão.',horario:'17h à meia-noite',tempo:'20 min',entrega:false,retirada:true,taxa:0,pag:['Pix direto à loja','Dinheiro','Cartão no balcão'],tipo:'produtos',status:'ativo',plano:'Básico',mensal:'atrasada',fundador:false,aberta:false,visitas:66,
+     itens:[P('i12','Porção de peixe frito',45),P('i13','Porção de batata frita',25),P('i14','Refrigerante lata',6)]},
+    {id:'s5',nome:'Casa de Construção Tijolão',cat:'Construção',desc:'Material de construção com entrega na cidade.',horario:'7h às 18h',tempo:'mesmo dia',entrega:true,retirada:true,taxa:15,pag:['Pix direto à loja','Dinheiro','Cartão na entrega'],tipo:'produtos',status:'ativo',plano:'Profissional',mensal:'em dia',fundador:false,aberta:true,visitas:97,
+     itens:[P('i15','Cimento 50 kg',38),P('i16','Areia média (m³)',120),P('i17','Tijolo 8 furos (cento)',95),P('i18','Torneira de plástico',14)]},
+    {id:'s6',nome:'Oficina Moto Rápida',cat:'Oficinas',desc:'Manutenção de motos. Agende ou peça orçamento.',horario:'7h30 às 18h',tempo:'com hora marcada',entrega:false,retirada:false,taxa:0,pag:['Pix direto à loja','Dinheiro','Cartão no balcão'],tipo:'servicos',status:'ativo',plano:'Profissional',mensal:'em dia',fundador:true,aberta:true,visitas:73,
+     itens:[P('v1','Troca de óleo',35,'Mão de obra, a partir de'),P('v2','Revisão geral',80,'A partir de, conforme a moto'),P('v3','Troca de pneu',20,'Mão de obra, a partir de')]},
+    {id:'s7',nome:'Barbearia Navalha',cat:'Beleza',desc:'Corte, barba e acabamento com hora marcada.',horario:'9h às 20h',tempo:'com hora marcada',entrega:false,retirada:false,taxa:0,pag:['Pix direto à loja','Dinheiro'],tipo:'servicos',status:'ativo',plano:'Básico',mensal:'em dia',fundador:true,aberta:true,visitas:88,
+     itens:[P('v4','Corte masculino',25,'Cerca de 30 min'),P('v5','Barba',15,'Cerca de 20 min'),P('v6','Corte + barba',35,'Cerca de 50 min')]},
+    {id:'s8',nome:'Pet Amigo',cat:'Pet',desc:'Rações, acessórios e banho.',horario:'8h às 18h',tempo:'até 2 h',entrega:true,retirada:true,taxa:5,pag:['Pix direto à loja','Dinheiro','Cartão na entrega'],tipo:'produtos',status:'ativo',plano:'Básico',mensal:'em dia',fundador:false,aberta:true,visitas:54,
+     itens:[P('i19','Ração cão adulto 10 kg',89),P('i20','Ração gato 3 kg',42),P('i21','Coleira média',18)]},
+    {id:'s10',nome:'Açougue Corte Nobre',cat:'Açougues',desc:'Carnes bovinas, suínas e frango. Corte do jeito que você pedir.',horario:'6h às 12h e 15h às 19h',tempo:'até 1 h',entrega:true,retirada:true,taxa:4,pag:['Pix direto à loja','Dinheiro','Cartão na entrega'],tipo:'produtos',status:'ativo',plano:'Profissional',mensal:'em dia',fundador:true,aberta:true,visitas:112,
+     itens:[P('i24','Picanha (kg)',69.9,'Peso aproximado: a loja confirma o valor final'),P('i25','Carne moída de primeira (kg)',36,'Moída na hora'),P('i26','Costela bovina (kg)',29),P('i27','Frango inteiro (kg)',14),P('i28','Linguiça toscana (kg)',24)]},
+    {id:'s9',nome:'Açaí da Esquina',cat:'Açaí e doces',desc:'Açaí no copo e na tigela.',horario:'14h às 22h',tempo:'30 min',entrega:true,retirada:true,taxa:3,pag:['Pix direto à loja','Dinheiro'],tipo:'produtos',status:'pendente',plano:'Básico',mensal:'em dia',fundador:true,aberta:true,visitas:0,
+     itens:[P('i22','Açaí 500 ml',16),P('i23','Açaí 700 ml',21)]}
+  ];
+  const orders=[
+    {id:'o1',n:101,storeId:'s3',tipo:'pedido',modo:'retirada',itens:[{nome:'Marmitex grande',qtd:2,preco:22}],taxa:0,total:44,pag:'Pix direto à loja',obs:'',end:'',cliente:'Você',tel:'',meu:true,status:'retirado',hist:[{s:'enviado',t:'12:01'},{s:'aceito',t:'12:03'},{s:'preparo',t:'12:04'},{s:'pronto',t:'12:20'},{s:'retirado',t:'12:31'}],data:'ontem',loc:[]},
+    {id:'o2',n:102,storeId:'s1',tipo:'pedido',modo:'entrega',itens:[{nome:'Pizza mussarela (M)',qtd:1,preco:35},{nome:'Refrigerante 2 L',qtd:1,preco:12}],taxa:5,total:52,pag:'Dinheiro',obs:'Troco para R$ 100',end:'Rua das Flores, 120 (exemplo)',cliente:'Maria (exemplo)',tel:'(63) 9 0000-0000',meu:false,status:'enviado',hist:[{s:'enviado',t:hm()}],data:hoje(),loc:[]}
+  ];
+  return {seq:103,stores,orders,notes:[],farmacia:'Farmácia Central (exemplo) — até 22h',
+    reports:[{id:'r1',storeId:'s4',motivo:'Cliente diz que a loja aparecia aberta, mas não atendeu.',status:'aberta'}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.stores)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const ui={role:'cliente',view:'home',storeId:null,orderId:null,q:'',cat:'Todos',abertos:false,cart:{storeId:null,itens:{}},form:{modo:'entrega'},err:'',svc:null,comp:false,justSent:false,mId:'s1',mtab:'pedidos',atab:'painel'};
+const app=document.getElementById('app'),toastEl=document.getElementById('toast');
+let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
+const st=id=>S.stores.find(s=>s.id===id);
+const ord=id=>S.orders.find(o=>o.id===id);
+const flowOf=o=>o.tipo==='pedido'?FLOW[o.modo]:FLOW[o.tipo];
+const av=s=>{const i=S.stores.indexOf(s);const ini=s.nome.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('');return `<div class="av" style="background:${COLORS[i%COLORS.length]}">${esc(ini)}</div>`};
+const cartCount=()=>Object.values(ui.cart.itens).reduce((a,b)=>a+b,0);
+const cartSub=()=>{const s=st(ui.cart.storeId);if(!s)return 0;return Object.entries(ui.cart.itens).reduce((a,[id,q])=>a+(s.itens.find(i=>i.id===id)?.preco||0)*q,0)};
+function notify(o,s){const l=st(o.storeId);if(o.meu)S.notes.unshift({msg:`${l.nome}: ${o.tipo==='pedido'?'pedido':o.tipo==='agendamento'?'agendamento':'orçamento'} #${o.n} — ${LBL[s]}`,t:hm(),lida:false})}
+function setStatus(o,s){o.status=s;o.hist.push({s,t:hm()});notify(o,s)}
+
+/* ---------- CLIENTE ---------- */
+function storeList(){
+  const q=ui.q.trim().toLowerCase();
+  const list=S.stores.filter(s=>s.status==='ativo'&&(ui.cat==='Todos'||s.cat===ui.cat)&&(!ui.abertos||s.aberta)&&(!q||s.nome.toLowerCase().includes(q)||s.cat.toLowerCase().includes(q)||s.itens.some(i=>i.nome.toLowerCase().includes(q))))
+    .sort((a,b)=>(b.plano==='Destaque')-(a.plano==='Destaque')||b.aberta-a.aberta);
+  if(!list.length)return `<p class="empty">Nada encontrado com esse filtro. Tente outra categoria ou desmarque "Só abertos agora".</p>`;
+  return list.map(s=>`<button class="card" data-act="open" data-id="${s.id}">${av(s)}<div><h3>${esc(s.nome)}</h3><p>${esc(s.cat)} · ${esc(s.horario)}</p><div class="tags">
+    ${s.plano==='Destaque'?'<span class="tg star">Destaque</span>':''}<span class="tg ${s.aberta?'ok':'no'}">${s.aberta?'Aberto':'Fechado'}</span>
+    ${s.entrega?`<span class="tg">Entrega ${esc(s.tempo)}</span>`:''}${s.retirada?'<span class="tg">Retirada</span>':''}${s.tipo==='servicos'?'<span class="tg t">Agendamento</span>':''}</div></div></button>`).join('');
+}
+function vHome(){return `<header class="hero"><p>São Miguel do Tocantins</p><h1>O que você precisa hoje?</h1>
+  <input type="search" id="q" placeholder="Buscar loja, produto ou serviço" value="${esc(ui.q)}" aria-label="Buscar"></header>
+  <div class="chips">${CATS.map(c=>`<button class="chip ${c===ui.cat?'on':''}" data-act="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <label class="sw"><input type="checkbox" id="abertos" ${ui.abertos?'checked':''}> Só abertos agora</label>
+  <div id="lista">${storeList()}</div>`}
+function vLoja(){
+  const s=st(ui.storeId);const inCart=ui.cart.storeId===s.id;
+  const rows=s.itens.map(i=>{const q=inCart?ui.cart.itens[i.id]||0:0;
+    let ctl;
+    if(s.tipo==='servicos')ctl=`<button class="btn sm" data-act="agendar" data-id="${i.id}">Agendar</button>`;
+    else if(!i.disp)ctl='<span class="tg no">Indisponível</span>';
+    else if(q)ctl=`<div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Menos">−</button><b>${q}</b><button data-act="inc" data-id="${i.id}" aria-label="Mais">+</button></div>`;
+    else ctl=`<button class="btn sm" data-act="inc" data-id="${i.id}" ${s.aberta?'':'disabled'}>Adicionar</button>`;
+    return `<div class="item"><div class="tx"><b>${esc(i.nome)}</b>${i.desc?`<small>${esc(i.desc)}</small>`:''}<span class="pr">${s.tipo==='servicos'?'a partir de ':''}${R(i.preco)}</span></div>${ctl}</div>`}).join('');
+  return `<button class="back" data-act="go" data-v="home">← Voltar</button>
+  <div class="shead">${av(s)}<div><h2>${esc(s.nome)}</h2><div class="tags" style="margin-top:6px"><span class="tg ${s.aberta?'ok':'no'}">${s.aberta?'Aberto agora':'Fechado agora'}</span><span class="tg">${esc(s.cat)}</span></div></div></div>
+  <p style="margin:0 16px 12px;color:var(--mut);font-size:15px">${esc(s.desc)}</p>
+  <div class="info"><div><span>Horário</span><b>${esc(s.horario)}</b></div>
+  <div><span>Atendimento</span><b>${[s.entrega?`Entrega ${R(s.taxa)} · ${esc(s.tempo)}`:'',s.retirada?'Retirada na loja':'',s.tipo==='servicos'?'Hora marcada':''].filter(Boolean).join(' · ')}</b></div>
+  <div><span>Pagamento</span><b>${s.pag.map(esc).join(', ')}</b></div></div>
+  ${!s.aberta&&s.tipo==='produtos'?'<p class="note warn">A loja está fechada. Dá para ver o catálogo, mas os pedidos só abrem no horário de funcionamento.</p>':''}
+  <h3 class="sec">${s.tipo==='servicos'?'Serviços':'Cardápio e produtos'}</h3>${rows}
+  ${s.tipo==='servicos'?`<button class="btn alt full" data-act="orcar">Pedir orçamento de outro serviço</button>`:''}`;
+}
+function vCarrinho(){
+  const s=st(ui.cart.storeId);
+  if(!s||!cartCount())return `<button class="back" data-act="go" data-v="home">← Voltar</button><p class="empty">Seu carrinho está vazio.</p>`;
+  const f=ui.form;if(!s.entrega)f.modo='retirada';if(!s.retirada)f.modo='entrega';
+  const sub=cartSub(),taxa=f.modo==='entrega'?s.taxa:0;
+  const rows=Object.entries(ui.cart.itens).map(([id,q])=>{const i=s.itens.find(x=>x.id===id);return `<div class="item"><div class="tx"><b>${esc(i.nome)}</b><span class="pr">${R(i.preco*q)}</span></div><div class="qty"><button data-act="dec" data-id="${id}" aria-label="Menos">−</button><b>${q}</b><button data-act="inc" data-id="${id}" aria-label="Mais">+</button></div></div>`}).join('');
+  return `<button class="back" data-act="open" data-id="${s.id}">← ${esc(s.nome)}</button><h2 class="pad" style="padding-top:4px;font-size:22px">Seu pedido</h2>${rows}
+  <div class="f"><label>Como quer receber?</label><div class="radio">
+   ${s.entrega?`<label><input type="radio" name="modo" value="entrega" ${f.modo==='entrega'?'checked':''}> Entrega (${R(s.taxa)})</label>`:''}
+   ${s.retirada?`<label><input type="radio" name="modo" value="retirada" ${f.modo==='retirada'?'checked':''}> Retirar na loja</label>`:''}</div></div>
+  ${f.modo==='entrega'?`<div class="f"><label for="f-end">Endereço de entrega</label><textarea class="in" id="f-end" data-f="end" placeholder="Rua, número, bairro e ponto de referência">${esc(f.end)}</textarea></div>`:''}
+  <div class="f"><label for="f-nome">Seu nome</label><input class="in" id="f-nome" data-f="nome" value="${esc(f.nome)}" autocomplete="name"></div>
+  <div class="f"><label for="f-tel">WhatsApp para contato</label><input class="in" id="f-tel" data-f="tel" inputmode="tel" value="${esc(f.tel)}" placeholder="(63) 9 0000-0000"></div>
+  <div class="f"><label for="f-pag">Forma de pagamento</label><select id="f-pag" data-f="pag">${s.pag.map(p=>`<option ${f.pag===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+  <div class="f"><label for="f-obs">Observação (opcional)</label><input class="in" id="f-obs" data-f="obs" value="${esc(f.obs)}" placeholder="Ex.: sem cebola, troco para R$ 50"></div>
+  <div class="tot"><div><span>Subtotal</span><span>${R(sub)}</span></div><div><span>Taxa de entrega</span><span>${R(taxa)}</span></div><div class="big"><span>Total</span><span>${R(sub+taxa)}</span></div></div>
+  <p class="note">O pagamento é feito direto à loja, na forma escolhida. Nesta versão o app não recebe dinheiro: ele só organiza o pedido.</p>
+  ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}<button class="btn full" data-act="enviar">Enviar pedido · ${R(sub+taxa)}</button>`;
+}
+function vServico(){
+  const s=st(ui.storeId),v=ui.svc,f=ui.form;const it=s.itens.find(i=>i.id===v.itemId);
+  const horas=[];for(let h=8;h<=18;h++)horas.push(String(h).padStart(2,'0')+':00');
+  return `<button class="back" data-act="open" data-id="${s.id}">← ${esc(s.nome)}</button>
+  <h2 class="pad" style="padding-top:4px;font-size:22px">${v.tipo==='agendamento'?'Agendar '+esc(it.nome.toLowerCase()):'Pedir orçamento'}</h2>
+  ${v.tipo==='agendamento'?`<div class="f"><label for="f-data">Dia</label><input class="in" type="date" id="f-data" data-f="data" value="${esc(f.data)}"></div>
+  <div class="f"><label for="f-hora">Horário de preferência</label><select id="f-hora" data-f="hora">${horas.map(h=>`<option ${f.hora===h?'selected':''}>${h}</option>`).join('')}</select></div>`
+  :`<div class="f"><label for="f-desc">O que você precisa?</label><textarea class="in" id="f-desc" data-f="desc" placeholder="Ex.: moto falhando na partida, Titan 2015">${esc(f.desc)}</textarea></div>`}
+  <div class="f"><label for="f-nome">Seu nome</label><input class="in" id="f-nome" data-f="nome" value="${esc(f.nome)}"></div>
+  <div class="f"><label for="f-tel">WhatsApp para contato</label><input class="in" id="f-tel" data-f="tel" inputmode="tel" value="${esc(f.tel)}"></div>
+  <p class="note">A loja confirma ${v.tipo==='agendamento'?'o horário':'o valor'} pelo app. ${v.tipo==='agendamento'?'Preço de referência: a partir de '+R(it.preco)+'.':''}</p>
+  ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}<button class="btn full" data-act="enviarSvc">${v.tipo==='agendamento'?'Solicitar horário':'Enviar pedido de orçamento'}</button>`;
+}
+function vPedidos(){
+  const mine=S.orders.filter(o=>o.meu).slice().reverse();
+  if(!mine.length)return `<h2 class="pad">Seus pedidos</h2><p class="empty">Você ainda não fez pedidos.</p>`;
+  return `<h2 class="pad">Seus pedidos</h2>`+mine.map(o=>{const s=st(o.storeId);return `<button class="card" data-act="ped" data-id="${o.id}">${av(s)}<div><h3>${esc(s.nome)}</h3><p>#${o.n} · ${esc(o.data)} · ${o.tipo==='pedido'?R(o.total):o.tipo==='agendamento'?'Agendamento':'Orçamento'}</p><span class="tg ${FINAL.includes(o.status)?(['recusado','cancelado'].includes(o.status)?'no':''):'ok'}">${LBL[o.status]}</span></div></button>`}).join('');
+}
+function waText(o){const s=st(o.storeId);
+  if(o.tipo!=='pedido')return `Olá, ${s.nome}! Fiz pelo App.City o pedido #${o.n} (${o.tipo==='agendamento'?'agendamento: '+o.servico+' em '+o.quando:'orçamento: '+o.desc}). Nome: ${o.cliente}.`;
+  return `Pedido #${o.n} — App.City\n${o.itens.map(i=>`${i.qtd}x ${i.nome} — ${R(i.preco*i.qtd)}`).join('\n')}\n${o.modo==='entrega'?'Entrega: '+o.end+'\nTaxa: '+R(o.taxa):'Retirada na loja'}\nTotal: ${R(o.total)}\nPagamento: ${o.pag}${o.obs?'\nObs.: '+o.obs:''}\nNome: ${o.cliente}`}
+function vPedido(){
+  const o=ord(ui.orderId),s=st(o.storeId),fl=flowOf(o);
+  const idx=fl.indexOf(o.status),off=['recusado','cancelado'].includes(o.status);
+  const tl=off?`<ul class="tl"><li class="done">Enviado à loja<small>${esc(o.hist[0].t)}</small></li><li class="now" style="color:var(--bad)">${LBL[o.status]}<small>${esc(o.hist.at(-1).t)}</small></li></ul>`
+   :`<ul class="tl">${fl.map((k,i)=>{const h=o.hist.find(x=>x.s===k);return `<li class="${i<idx?'done':i===idx?(FINAL.includes(k)?'done':'now'):''}">${LBL[k]}${h?`<small>${esc(h.t)}</small>`:''}</li>`}).join('')}</ul>`;
+  const loc=o.loc.length?`<h3 class="sec">Entregador informou</h3>${o.loc.slice().reverse().map(l=>`<div class="item"><div class="tx"><b>${esc(l.txt)}</b><small>${esc(l.t)}</small></div></div>`).join('')}`:'';
+  const body=o.tipo==='pedido'?o.itens.map(i=>`<div><span>${i.qtd}x ${esc(i.nome)}</span><span>${R(i.preco*i.qtd)}</span></div>`).join('')+(o.taxa?`<div><span>Taxa de entrega</span><span>${R(o.taxa)}</span></div>`:'')+`<div style="font-weight:700"><span>Total</span><span>${R(o.total)}</span></div>`
+   :`<div><span>${o.tipo==='agendamento'?esc(o.servico)+' · '+esc(o.quando):'Orçamento: '+esc(o.desc)}</span></div>`;
+  return `<button class="back" data-act="go" data-v="pedidos">← Pedidos</button>
+  <div class="shead">${av(s)}<div><h2 style="font-size:20px">${esc(s.nome)}</h2><p class="small" style="margin:2px 0 0">#${o.n} · ${esc(o.data)}${o.tipo==='pedido'?' · '+(o.modo==='entrega'?'Entrega':'Retirada'):''}</p></div></div>
+  ${ui.justSent?`<p class="note" style="background:var(--okbg);color:var(--ok);font-weight:600">Pedido enviado! A loja recebeu na hora. Se quiser, mande também pelo WhatsApp:</p><pre class="wa">${esc(waText(o))}</pre><button class="btn line sm" style="margin:0 16px" data-act="copy">Copiar mensagem</button>`:''}
+  <h3 class="sec">Andamento</h3>${tl}${loc}
+  ${o.resposta?`<h3 class="sec">Resposta da loja</h3><p class="note" style="color:var(--ink)">${esc(o.resposta)}</p>`:''}
+  <button class="btn line full" data-act="comp">${ui.comp?'Esconder':'Ver'} comprovante do pedido</button>
+  ${ui.comp?`<div class="rec"><h3>Comprovante de pedido</h3><div><span>${esc(s.nome)}</span><span>#${o.n}</span></div><div><span>Data</span><span>${esc(o.data)}</span></div><hr style="border:0;border-top:1px dashed var(--line)">${body}
+  ${o.tipo==='pedido'?`<div><span>Pagamento</span><span>${esc(o.pag)} (direto à loja)</span></div>`:''}<span class="disc">Este comprovante não é documento fiscal. Quando houver nota fiscal, ela é emitida pela própria loja.</span></div>`:''}
+  ${o.status==='enviado'?`<button class="btn no full" data-act="cancelar">Cancelar pedido</button>`:''}`;
+}
+function vGuia(){return `<header class="hero"><p>Guia gratuito</p><h1>São Miguel do Tocantins</h1></header>
+  <h3 class="sec">Telefones de emergência</h3>
+  <div class="info"><div><span>Polícia Militar</span><b>190</b></div><div><span>SAMU</span><b>192</b></div><div><span>Bombeiros</span><b>193</b></div></div>
+  <h3 class="sec">Farmácia de plantão hoje</h3><p class="note" style="color:var(--ink);font-weight:600">${esc(S.farmacia)}</p>
+  <h3 class="sec">Passeios e lazer</h3>
+  <div class="item"><div class="tx"><b>Praça central</b><small>Exemplo — o administrador cadastra fotos, endereço e horários.</small></div></div>
+  <div class="item"><div class="tx"><b>Banho de rio e balneários</b><small>Exemplo — conteúdo a ser preenchido com locais reais.</small></div></div>
+  <h3 class="sec">Eventos</h3>
+  <div class="item"><div class="tx"><b>Festejos de São Miguel</b><small>Exemplo — confirmar datas com a organização antes de publicar.</small></div></div>
+  <p class="note">O guia é gratuito para todos. Ele atrai moradores e visitantes para o app, e isso valoriza a vitrine das lojas.</p>`}
+function vAvisos(){S.notes.forEach(n=>n.lida=true);
+  return `<h2 class="pad">Avisos</h2>`+(S.notes.length?S.notes.map(n=>`<div class="item"><div class="tx"><b>${esc(n.msg)}</b><small>${esc(n.t)}</small></div></div>`).join(''):`<p class="empty">Quando a loja atualizar seu pedido, o aviso aparece aqui (no app de verdade, também como notificação no celular).</p>`)}
+function cliente(){
+  const views={home:vHome,loja:vLoja,carrinho:vCarrinho,servico:vServico,pedidos:vPedidos,pedido:vPedido,guia:vGuia,avisos:vAvisos};
+  const unread=S.notes.filter(n=>!n.lida).length,act=S.orders.filter(o=>o.meu&&!FINAL.includes(o.status)).length;
+  const bar=['home','loja'].includes(ui.view)&&cartCount()?`<button class="btn cartbar" data-act="go" data-v="carrinho"><span>Ver carrinho · ${cartCount()} ${cartCount()>1?'itens':'item'}</span><span>${R(cartSub())}</span></button>`:'';
+  const tab=(v,l,n)=>`<button class="${ui.view===v||(v==='home'&&['loja','carrinho','servico'].includes(ui.view))||(v==='pedidos'&&ui.view==='pedido')?'on':''}" data-act="go" data-v="${v}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`;
+  return `<div class="scr">${views[ui.view]()}</div>${bar}<nav class="tabs">${tab('home','Início')}${tab('guia','Guia')}${tab('pedidos','Pedidos',act)}${tab('avisos','Avisos',ui.view==='avisos'?0:unread)}</nav>`;
+}
+
+/* ---------- COMERCIANTE ---------- */
+function mOrderCard(o){
+  const fl=flowOf(o),nx=fl[fl.indexOf(o.status)+1];
+  const det=o.tipo==='pedido'?`${o.itens.map(i=>`${i.qtd}x ${esc(i.nome)}`).join(', ')}<br><b>${R(o.total)}</b> · ${esc(o.pag)}<br>${o.modo==='entrega'?'Entregar em: '+esc(o.end):'Cliente retira na loja'}${o.obs?'<br>Obs.: '+esc(o.obs):''}`
+   :o.tipo==='agendamento'?`${esc(o.servico)} · <b>${esc(o.quando)}</b>`:`Orçamento: ${esc(o.desc)}`;
+  let acts='';
+  if(o.status==='enviado'){
+    if(o.tipo==='orcamento')acts=`<textarea class="in" id="resp-${o.id}" placeholder="Ex.: R$ 120, peça + mão de obra. Posso olhar amanhã às 8h."></textarea><div class="row"><button class="btn sm" data-act="responder" data-id="${o.id}">Enviar orçamento</button><button class="btn no sm" data-act="recusar" data-id="${o.id}">Recusar</button></div>`;
+    else acts=`<div class="row"><button class="btn sm" data-act="avancar" data-id="${o.id}">${o.tipo==='agendamento'?'Confirmar horário':'Aceitar pedido'}</button><button class="btn no sm" data-act="recusar" data-id="${o.id}">Recusar</button></div>`;
+  }else if(nx)acts=`<div class="row"><button class="btn sm" data-act="avancar" data-id="${o.id}">Marcar: ${LBL[nx]}</button></div>`;
+  if(o.status==='saiu')acts+=`<div class="row"><input class="in" id="loc-${o.id}" placeholder="Ex.: passando pela avenida, chego em 5 min" style="flex:1"><button class="btn alt sm" data-act="loc" data-id="${o.id}">Enviar localização</button></div>`;
+  return `<div class="box"><h3>#${o.n} · ${esc(o.cliente)}</h3><p class="meta">${o.tipo==='pedido'?'Pedido':o.tipo==='agendamento'?'Agendamento':'Orçamento'} · ${esc(o.hist[0].t)} · <span class="tg ${o.status==='enviado'?'star':'ok'}">${o.status==='enviado'?'Novo':LBL[o.status]}</span></p><div style="font-size:14px">${det}</div>${o.tel?`<p class="small" style="margin:6px 0 0">Contato: ${esc(o.tel)}</p>`:''}${acts}</div>`;
+}
+function mPedidos(s){
+  const os=S.orders.filter(o=>o.storeId===s.id),novos=os.filter(o=>o.status==='enviado'),and=os.filter(o=>o.status!=='enviado'&&!FINAL.includes(o.status)),fim=os.filter(o=>FINAL.includes(o.status));
+  return `<label class="opn"><span>${s.aberta?'Loja aberta para pedidos':'Loja fechada'}</span><input type="checkbox" id="m-aberta" ${s.aberta?'checked':''}></label>
+  <h3 class="sec">Novos (${novos.length})</h3>${novos.map(mOrderCard).join('')||'<p class="note">Nenhum pedido novo agora.</p>'}
+  <h3 class="sec">Em andamento (${and.length})</h3>${and.map(mOrderCard).join('')||'<p class="note">Nada em andamento.</p>'}
+  <h3 class="sec">Finalizados (${fim.length})</h3>${fim.slice(-5).reverse().map(o=>`<div class="item"><div class="tx"><b>#${o.n} · ${esc(o.cliente)}</b><small>${LBL[o.status]}</small></div><span class="pr">${o.tipo==='pedido'?R(o.total):''}</span></div>`).join('')}`;
+}
+function mCatalogo(s){
+  return `<p class="note">Altere preço e disponibilidade: o cliente vê na hora.</p>`+s.itens.map(i=>`<div class="item"><div class="tx"><b>${esc(i.nome)}</b><small>${esc(i.desc)}</small></div>
+   <input class="in" type="number" step="0.5" min="0" style="width:96px" data-act="preco" data-id="${i.id}" value="${i.preco}" aria-label="Preço de ${esc(i.nome)}">
+   <label class="small" style="display:flex;flex-direction:column;align-items:center;gap:2px">${i.disp?'Tem':'Acabou'}<input type="checkbox" data-act="disp" data-id="${i.id}" ${i.disp?'checked':''} style="width:20px;height:20px;accent-color:var(--ok)"></label></div>`).join('')+
+  `<h3 class="sec">Adicionar ${s.tipo==='servicos'?'serviço':'produto'}</h3>
+   <div class="f"><input class="in" id="n-nome" placeholder="Nome"></div><div class="f"><input class="in" id="n-desc" placeholder="Descrição curta (opcional)"></div>
+   <div class="f"><input class="in" id="n-preco" type="number" step="0.5" min="0" placeholder="Preço (R$)"></div>
+   ${ui.err?`<p class="err">${esc(ui.err)}</p>`:''}<button class="btn full" data-act="addItem">Adicionar</button>
+   <p class="note">No app de verdade, aqui também entra a foto do produto.</p>`;
+}
+function mLoja(s){return `<div class="f"><label for="ml-desc">Descrição</label><textarea class="in" id="ml-desc">${esc(s.desc)}</textarea></div>
+  <div class="f"><label for="ml-hor">Horário</label><input class="in" id="ml-hor" value="${esc(s.horario)}"></div>
+  ${s.tipo==='produtos'?`<div class="f"><label for="ml-taxa">Taxa de entrega (R$)</label><input class="in" type="number" step="0.5" min="0" id="ml-taxa" value="${s.taxa}"></div>
+  <div class="f"><label for="ml-tempo">Tempo de entrega</label><input class="in" id="ml-tempo" value="${esc(s.tempo)}"></div>
+  <div class="f"><label><input type="checkbox" id="ml-ent" ${s.entrega?'checked':''}> Faz entrega</label><label><input type="checkbox" id="ml-ret" ${s.retirada?'checked':''}> Aceita retirada na loja</label></div>`:''}
+  <button class="btn full" data-act="saveLoja">Salvar alterações</button>`}
+function mPlano(s){
+  const os=S.orders.filter(o=>o.storeId===s.id),ok=os.filter(o=>!['recusado','cancelado'].includes(o.status));
+  const vend=ok.filter(o=>o.tipo==='pedido').reduce((a,o)=>a+o.total,0);
+  return `<div class="kpis"><div class="kpi"><b>${s.visitas}</b><span>visitas ao perfil</span></div><div class="kpi"><b>${ok.length}</b><span>pedidos e agendamentos</span></div>
+  <div class="kpi"><b>${R(vend)}</b><span>em pedidos pelo app</span></div><div class="kpi"><b>R$&nbsp;0</b><span>de comissão cobrada</span></div></div>
+  <div class="info"><div><span>Plano</span><b>${esc(s.plano)}</b></div><div><span>Mensalidade</span><b>${s.fundador?'Grátis (fundador, 3 meses)':R(PLANS[s.plano])+' / mês'}</b></div>
+  <div><span>Situação</span><b style="color:${s.mensal==='em dia'?'var(--ok)':'var(--bad)'}">${s.mensal==='em dia'?'Em dia':'Atrasada'}</b></div></div>
+  ${s.mensal!=='em dia'?'<p class="note warn">Mensalidade atrasada. Pela regra proposta, depois de 15 dias a loja deixa de aparecer para os clientes.</p>':''}
+  <p class="note">Valores de teste. A forma de pagar a mensalidade (Pix, boleto) ainda vai ser decidida.</p>`}
+function loja(){
+  const s=st(ui.mId);
+  const opts=S.stores.filter(x=>x.status!=='recusado').map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.nome)}</option>`).join('');
+  const nov=S.orders.filter(o=>o.storeId===s.id&&o.status==='enviado').length;
+  const body={pedidos:mPedidos,catalogo:mCatalogo,loja:mLoja,plano:mPlano}[ui.mtab](s);
+  const ban=s.status==='pendente'?'<p class="note warn">Loja em análise: ainda não aparece para os clientes. O administrador precisa aprovar.</p>':s.status==='suspenso'?'<p class="note warn">Loja suspensa pelo administrador. Fale com o suporte do App.City.</p>':'';
+  const tab=(v,l,n)=>`<button class="${ui.mtab===v?'on':''}" data-act="mtab" data-v="${v}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`;
+  return `<div class="scr"><div class="mhead"><small>Área do comerciante · você está vendo como</small><select id="m-loja" aria-label="Escolher loja">${opts}</select></div>${ban}${body}</div>
+  <nav class="tabs">${tab('pedidos','Pedidos',nov)}${tab('catalogo','Catálogo')}${tab('loja','Minha loja')}${tab('plano','Plano')}</nav>`;
+}
+
+/* ---------- ADMIN ---------- */
+function aPainel(){
+  const at=S.stores.filter(s=>s.status==='ativo'),pend=S.stores.filter(s=>s.status==='pendente').length;
+  const pag=at.filter(s=>!s.fundador&&s.mensal==='em dia'),rec=pag.reduce((a,s)=>a+PLANS[s.plano],0),atr=at.filter(s=>s.mensal!=='em dia').length;
+  const cats={};at.forEach(s=>cats[s.cat]=(cats[s.cat]||0)+1);const mx=Math.max(1,...Object.values(cats));
+  return `<h2 class="pad">Visão geral</h2><div class="kpis">
+  <div class="kpi"><b>${at.length}</b><span>lojas ativas</span></div><div class="kpi"><b>${pend}</b><span>aguardando aprovação</span></div>
+  <div class="kpi"><b>${R(rec)}</b><span>mensalidades pagantes/mês</span></div><div class="kpi"><b>${at.filter(s=>s.fundador).length}</b><span>fundadores (grátis)</span></div>
+  <div class="kpi"><b>${S.orders.length}</b><span>pedidos no app</span></div><div class="kpi"><b style="color:${atr?'var(--bad)':'inherit'}">${atr}</b><span>mensalidades atrasadas</span></div></div>
+  <h3 class="sec">Lojas ativas por categoria</h3>${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<div class="hb"><span>${esc(c)}</span><i style="width:${n/mx*100}%"></i><span>${n}</span></div>`).join('')}
+  <h3 class="sec">Guia: farmácia de plantão</h3><div class="f"><input class="in" id="a-farm" value="${esc(S.farmacia)}"></div><button class="btn alt full" data-act="saveFarm">Atualizar guia</button>`}
+function aLojas(){
+  const badge=s=>s.status==='ativo'?'<span class="tg ok">Ativa</span>':s.status==='pendente'?'<span class="tg star">Em análise</span>':'<span class="tg no">Suspensa</span>';
+  return `<h2 class="pad">Comerciantes</h2>`+S.stores.map(s=>`<div class="box"><h3>${esc(s.nome)}</h3><p class="meta">${esc(s.cat)} · ${badge(s)} <span class="tg ${s.mensal==='em dia'?'':'no'}">${s.mensal==='em dia'?'Em dia':'Atrasada'}</span>${s.fundador?' <span class="tg t">Fundador</span>':''}</p>
+   <div class="row"><select data-act="aplano" data-id="${s.id}" style="width:auto;flex:1" aria-label="Plano">${Object.keys(PLANS).map(p=>`<option ${p===s.plano?'selected':''}>${p}</option>`).join('')}</select>
+   ${s.status==='pendente'?`<button class="btn sm" data-act="aprovar" data-id="${s.id}">Aprovar</button>`:s.status==='ativo'?`<button class="btn no sm" data-act="suspender" data-id="${s.id}">Suspender</button>`:`<button class="btn sm" data-act="aprovar" data-id="${s.id}">Reativar</button>`}</div>
+   <div class="row"><button class="btn line sm" data-act="mensal" data-id="${s.id}">${s.mensal==='em dia'?'Marcar atrasada':'Registrar pagamento'}</button><button class="btn line sm" data-act="fund" data-id="${s.id}">${s.fundador?'Encerrar período grátis':'Dar período de fundador'}</button></div></div>`).join('')+
+  `<p class="note"><b>Regra de atraso proposta:</b> 5 dias de tolerância, depois aviso; com 15 dias a loja some da busca; com 30 dias é suspensa. Volta ao normal assim que o pagamento é registrado.</p>`}
+function aDenuncias(){return `<h2 class="pad">Denúncias e suporte</h2>`+(S.reports.map(r=>{const s=st(r.storeId);return `<div class="box"><h3>${esc(s.nome)}</h3><p class="meta"><span class="tg ${r.status==='aberta'?'star':'ok'}">${r.status==='aberta'?'Aberta':'Resolvida'}</span></p><p style="margin:0;font-size:14px">${esc(r.motivo)}</p>
+  ${r.status==='aberta'?`<div class="row"><button class="btn sm" data-act="resolver" data-id="${r.id}">Marcar resolvida</button><button class="btn no sm" data-act="suspender" data-id="${s.id}">Suspender loja</button></div>`:''}</div>`}).join('')||'<p class="empty">Nenhuma denúncia.</p>')+
+  `<p class="note">Cada denúncia guarda data, quem denunciou e o que foi feito, para resolver com justiça e ter histórico.</p>`}
+function aPlanos(){return `<h2 class="pad">Planos (hipótese para teste)</h2>
+  <table class="stack"><thead><tr><th>Plano</th><th>Valor/mês</th><th>Inclui</th></tr></thead><tbody>
+  <tr><td><b>Básico</b></td><td class="n">${R(39)}</td><td>Perfil, até 30 itens, pedidos sem comissão, entrega ou retirada</td></tr>
+  <tr><td><b>Profissional</b></td><td class="n">${R(69)}</td><td>Até 150 itens, agendamento e orçamento, relatório mensal, selo de loja verificada</td></tr>
+  <tr><td><b>Destaque</b></td><td class="n">${R(119)}</td><td>Tudo do Profissional, topo da categoria e destaque no guia da cidade</td></tr></tbody></table>
+  <p class="note"><b>Fundador:</b> as primeiras lojas ganham 3 meses grátis e mantêm o preço de fundador enquanto ficarem no app.</p>
+  <p class="note">Esses valores são um ponto de partida para conversar com os comerciantes, não um preço definido. O teste é perguntar a 10 lojas quanto pagariam e quantas fecham de verdade depois do período grátis.</p>`}
+function admin(){
+  const op=S.reports.filter(r=>r.status==='aberta').length,pend=S.stores.filter(s=>s.status==='pendente').length;
+  const tab=(v,l,n)=>`<button class="${ui.atab===v?'on':''}" data-act="atab" data-v="${v}">${l}${n?`<span class="dot">${n}</span>`:''}</button>`;
+  return `<div class="scr"><div class="mhead"><small>Área administrativa · acesso restrito</small><h3 style="font-size:18px;margin-top:2px">Painel do App.City</h3></div>${{painel:aPainel,lojas:aLojas,denuncias:aDenuncias,planos:aPlanos}[ui.atab]()}</div>
+  <nav class="tabs">${tab('painel','Painel')}${tab('lojas','Lojas',pend)}${tab('denuncias','Denúncias',op)}${tab('planos','Planos')}</nav>`;
+}
+
+/* ---------- RENDER + EVENTS ---------- */
+let lastKey='';
+function render(){
+  const key=ui.role+ui.view+ui.mtab+ui.atab+ui.storeId+ui.orderId;
+  const sc=app.querySelector('.scr'),top=sc&&key===lastKey?sc.scrollTop:0;
+  app.innerHTML=ui.role==='cliente'?cliente():ui.role==='loja'?loja():admin();
+  const ns=app.querySelector('.scr');if(ns)ns.scrollTop=top;lastKey=key;
+  document.querySelectorAll('#roles button').forEach(b=>b.classList.toggle('on',b.dataset.role===ui.role));
+  save();
+}
+function go(v){ui.view=v;ui.err='';ui.comp=false;if(v!=='pedido')ui.justSent=false;render()}
+const val=id=>(document.getElementById(id)?.value||'').trim();
+const A={
+  go:d=>go(d.v),
+  cat:d=>{ui.cat=d.v;render()},
+  open:d=>{const s=st(d.id);if(ui.view!=='carrinho')s.visitas++;ui.storeId=d.id;go('loja')},
+  inc:d=>{const sid=ui.view==='carrinho'?ui.cart.storeId:ui.storeId;if(ui.cart.storeId&&ui.cart.storeId!==sid&&cartCount()){ui.cart.itens={};toast('Carrinho trocado para esta loja')}ui.cart.storeId=sid;ui.cart.itens[d.id]=(ui.cart.itens[d.id]||0)+1;render()},
+  dec:d=>{const q=(ui.cart.itens[d.id]||0)-1;if(q>0)ui.cart.itens[d.id]=q;else delete ui.cart.itens[d.id];render()},
+  enviar:()=>{
+    const s=st(ui.cart.storeId),f=ui.form;f.pag=f.pag||s.pag[0];
+    if(!s.aberta){ui.err='A loja fechou. Tente novamente no horário de funcionamento.';return render()}
+    if(!f.nome?.trim()){ui.err='Informe seu nome.';return render()}
+    if(f.modo==='entrega'&&!f.end?.trim()){ui.err='Informe o endereço de entrega.';return render()}
+    const itens=Object.entries(ui.cart.itens).map(([id,q])=>{const i=s.itens.find(x=>x.id===id);return {nome:i.nome,qtd:q,preco:i.preco}});
+    const taxa=f.modo==='entrega'?s.taxa:0,sub=itens.reduce((a,i)=>a+i.preco*i.qtd,0);
+    const o={id:'o'+Date.now(),n:S.seq++,storeId:s.id,tipo:'pedido',modo:f.modo,itens,taxa,total:sub+taxa,pag:f.pag,obs:f.obs||'',end:f.modo==='entrega'?f.end.trim():'',cliente:f.nome.trim(),tel:f.tel||'',meu:true,status:'enviado',hist:[{s:'enviado',t:hm()}],data:hoje(),loc:[]};
+    S.orders.push(o);ui.cart={storeId:null,itens:{}};ui.orderId=o.id;go('pedido');ui.justSent=true;render();toast('Pedido enviado para '+s.nome);
+  },
+  agendar:d=>{ui.svc={tipo:'agendamento',itemId:d.id};go('servico')},
+  orcar:()=>{ui.svc={tipo:'orcamento',itemId:null};go('servico')},
+  enviarSvc:()=>{
+    const s=st(ui.storeId),v=ui.svc,f=ui.form;
+    if(!f.nome?.trim()){ui.err='Informe seu nome.';return render()}
+    if(v.tipo==='agendamento'&&!f.data){ui.err='Escolha o dia.';return render()}
+    if(v.tipo==='orcamento'&&!f.desc?.trim()){ui.err='Conte o que você precisa.';return render()}
+    const it=s.itens.find(i=>i.id===v.itemId);
+    const quando=v.tipo==='agendamento'?new Date(f.data+'T12:00').toLocaleDateString('pt-BR')+' às '+(f.hora||'08:00'):'';
+    const o={id:'o'+Date.now(),n:S.seq++,storeId:s.id,tipo:v.tipo,servico:it?.nome||'',quando,desc:(f.desc||'').trim(),itens:[],taxa:0,total:0,pag:'',obs:'',end:'',cliente:f.nome.trim(),tel:f.tel||'',meu:true,status:'enviado',hist:[{s:'enviado',t:hm()}],data:hoje(),loc:[]};
+    S.orders.push(o);f.desc='';ui.orderId=o.id;go('pedido');ui.justSent=true;render();toast('Solicitação enviada');
+  },
+  ped:d=>{ui.orderId=d.id;go('pedido')},
+  comp:()=>{ui.comp=!ui.comp;render()},
+  cancelar:()=>{const o=ord(ui.orderId);if(o.status==='enviado'){o.status='cancelado';o.hist.push({s:'cancelado',t:hm()});toast('Pedido cancelado');render()}},
+  copy:()=>{const t=waText(ord(ui.orderId));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Mensagem copiada'),()=>toast('Não deu para copiar: selecione o texto e copie'))},
+  mtab:d=>{ui.mtab=d.v;ui.err='';render()},
+  atab:d=>{ui.atab=d.v;render()},
+  avancar:d=>{const o=ord(d.id),fl=flowOf(o),nx=fl[fl.indexOf(o.status)+1];if(nx){setStatus(o,nx);toast(LBL[nx]);render()}},
+  recusar:d=>{const o=ord(d.id);setStatus(o,'recusado');toast('Recusado — o cliente foi avisado');render()},
+  responder:d=>{const t=val('resp-'+d.id);if(!t)return toast('Escreva o orçamento antes de enviar');const o=ord(d.id);o.resposta=t;setStatus(o,'respondido');toast('Orçamento enviado');render()},
+  loc:d=>{const t=val('loc-'+d.id);if(!t)return toast('Escreva onde o entregador está');const o=ord(d.id);o.loc.push({txt:t,t:hm()});if(o.meu)S.notes.unshift({msg:`${st(o.storeId).nome}: entregador — ${t}`,t:hm(),lida:false});toast('Atualização enviada ao cliente');render()},
+  addItem:()=>{const s=st(ui.mId),n=val('n-nome'),p=parseFloat(val('n-preco'));if(!n||!(p>=0)){ui.err='Preencha nome e preço.';return render()}s.itens.push({id:'x'+Date.now(),nome:n,preco:p,desc:val('n-desc'),disp:true});ui.err='';toast('Adicionado ao catálogo');render()},
+  saveLoja:()=>{const s=st(ui.mId);s.desc=val('ml-desc')||s.desc;s.horario=val('ml-hor')||s.horario;if(s.tipo==='produtos'){s.taxa=parseFloat(val('ml-taxa'))||0;s.tempo=val('ml-tempo')||s.tempo;s.entrega=document.getElementById('ml-ent').checked;s.retirada=document.getElementById('ml-ret').checked;if(!s.entrega&&!s.retirada){s.retirada=true;toast('A loja precisa ter entrega ou retirada: mantive a retirada')}else toast('Loja atualizada')}else toast('Loja atualizada');render()},
+  aprovar:d=>{st(d.id).status='ativo';toast('Loja ativa: já aparece para os clientes');render()},
+  suspender:d=>{st(d.id).status='suspenso';toast('Loja suspensa: some da busca');render()},
+  mensal:d=>{const s=st(d.id);s.mensal=s.mensal==='em dia'?'atrasada':'em dia';toast(s.mensal==='em dia'?'Pagamento registrado':'Marcada como atrasada');render()},
+  fund:d=>{const s=st(d.id);s.fundador=!s.fundador;render()},
+  resolver:d=>{S.reports.find(r=>r.id===d.id).status='resolvida';toast('Denúncia resolvida');render()},
+  saveFarm:()=>{S.farmacia=val('a-farm')||S.farmacia;toast('Guia atualizado');render()}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT')return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset)}});
+app.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){ui.q=t.value;document.getElementById('lista').innerHTML=storeList();save()}
+  else if(t.dataset.f){ui.form[t.dataset.f]=t.value}});
+app.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(t.id==='abertos'){ui.abertos=t.checked;render()}
+  else if(t.name==='modo'){ui.form.modo=t.value;render()}
+  else if(t.id==='m-loja'){ui.mId=t.value;ui.err='';render()}
+  else if(t.id==='m-aberta'){st(ui.mId).aberta=t.checked;toast(t.checked?'Loja aberta':'Loja fechada');render()}
+  else if(d.act==='preco'){const i=st(ui.mId).itens.find(x=>x.id===d.id);const p=parseFloat(t.value);if(p>=0){i.preco=p;save();toast('Preço atualizado')}}
+  else if(d.act==='disp'){st(ui.mId).itens.find(x=>x.id===d.id).disp=t.checked;render()}
+  else if(d.act==='aplano'){st(d.id).plano=t.value;toast('Plano alterado');render()}
+  else if(t.dataset.f){ui.form[t.dataset.f]=t.value}});
+document.getElementById('roles').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.role=b.dataset.role;ui.err='';
+  if(ui.role==='cliente'){const n=S.notes.filter(x=>!x.lida).length;if(n)toast(`Você tem ${n} aviso${n>1?'s':''} novo${n>1?'s':''}`)}
+  if(ui.role==='loja'){const n=S.orders.filter(o=>o.storeId===ui.mId&&o.status==='enviado').length;if(n)toast(`${n} pedido${n>1?'s':''} novo${n>1?'s':''} para ${st(ui.mId).nome}`)}
+  render()});
+document.getElementById('reset').addEventListener('click',()=>{S=seed();Object.assign(ui,{view:'home',cart:{storeId:null,itens:{}},form:{modo:'entrega'},q:'',cat:'Todos',abertos:false,mId:'s1',mtab:'pedidos',atab:'painel',err:''});render();toast('Demonstração reiniciada')});
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+}
+</script>
+</body>
+</html>
